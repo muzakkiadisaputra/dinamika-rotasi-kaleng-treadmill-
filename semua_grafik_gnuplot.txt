@@ -1,0 +1,139 @@
+# =========================================================================
+# SKRIP GNUPLOT LENGKAP - MEMINDAHKAN SEMUA GRAFIK VS CODE KE GNUPLOT
+# Cara pakai di jendela gnuplot>:
+#   1. Pastikan sudah menjalankan: python ekspor_semua_gnuplot.py
+#   2. Simpan file ini sebagai 'semua_grafik.gp' di folder 'prototype python'
+#   3. Di jendela gnuplot>, ketik:
+#        cd 'C:\Users\ACER\OneDrive\Dokumen\prototype python'
+#        load 'semua_grafik.gp'
+#
+# Output:
+#   - gnuplot_bagian1.png
+#   - gnuplot_ekstensi.png
+#   - gnuplot_sensor_tof.png
+# =========================================================================
+
+reset
+set datafile separator ","
+set grid
+set terminal pngcairo size 1300,850 enhanced font "Arial,10"
+
+# -------------------------------------------------------------------------
+# GAMBAR 1: BAGIAN 1 (3 MATERI INTI: SUBBAB 1.1, 1.5, 1.7)
+# -------------------------------------------------------------------------
+set output "gnuplot_bagian1.png"
+set multiplot layout 2,2 title "Simulasi Kaleng Kosong di Atas Treadmill (Bagian 1: 1.1, 1.5, 1.7)" font ",13"
+
+# Panel 1: Kinematika & Syarat Tanpa Slip
+set title "1. Kinematika & Syarat Tanpa Slip (1.1 & 1.7)"
+set xlabel "Waktu t (s)"
+set ylabel "Kecepatan (m/s)"
+set key top left
+plot "data_skenarioA.csv" every ::1 using 1:3 with lines lw 2 lc rgb "#000000" dt 2 title "v_{sabuk}", \
+     "data_skenarioA.csv" every ::1 using 1:5 with lines lw 2 lc rgb "#1565c0" title "v_{cm}", \
+     "data_skenarioA.csv" every ::1 using 1:($6*0.050) with lines lw 2 lc rgb "#d84315" dt 3 title "{/Symbol w}R"
+
+# Panel 2: Kinematika Rotasi (omega & alpha)
+set title "2. Kinematika Rotasi: {/Symbol w} & {/Symbol a} (1.1 & 1.5)"
+set xlabel "Waktu t (s)"
+set ylabel "Kecepatan Sudut {/Symbol w} (rad/s)"
+set y2label "Percepatan Sudut {/Symbol a} (rad/s^2)"
+set ytics nomirror
+set y2tics
+set key top left
+plot "data_skenarioA.csv" every ::1 using 1:6 axes x1y1 with lines lw 2 lc rgb "#1565c0" title "{/Symbol w} (rad/s)", \
+     "data_skenarioA.csv" every ::1 using 1:7 axes x1y2 with lines lw 2 lc rgb "#d84315" dt 4 title "{/Symbol a} (rad/s^2)"
+
+unset y2tics
+unset y2label
+set ytics mirror
+
+# Panel 3: Dinamika Gaya Gesek Statis vs Batas Slip
+set title "3. Dinamika Gaya Gesek GLBB & GLB (1.5)"
+set xlabel "Waktu t (s)"
+set ylabel "Gaya Gesek (N)"
+set yrange [-0.02:0.50]
+set key top right
+plot "data_skenarioA.csv" every ::1 using 1:8 with lines lw 2 lc rgb "#2e7d32" title "f_s (Skenario A)", \
+     0.4116 with lines lw 2 lc rgb "#c62828" dt 2 title "Batas f_{s,maks} = 0.412 N"
+
+# Panel 4: Posisi Pusat Massa vs Panjang Sabuk
+set title "4. Posisi Pusat Massa vs Panjang Sabuk (1.7)"
+set xlabel "Waktu t (s)"
+set ylabel "Posisi x_{cm} (m)"
+set yrange [0:1.60]
+set key bottom right
+plot "data_skenarioA.csv" every ::1 using 1:4 with lines lw 2 lc rgb "#1565c0" title "x_{cm} Skenario A (Tanpa Slip)", \
+     "data_skenarioB.csv" every ::1 using 1:2 with lines lw 2 lc rgb "#ef6c00" dt 4 title "x_{cm} Skenario B (Slip Awal)", \
+     1.40 with lines lw 2 lc rgb "#c62828" dt 2 title "Batas Sabuk L = 1.40 m"
+
+unset multiplot
+set autoscale y
+
+# -------------------------------------------------------------------------
+# GAMBAR 2: EKSTENSI LENGKAP (SUBBAB 1.3, 1.6, 1.8)
+# -------------------------------------------------------------------------
+set output "gnuplot_ekstensi.png"
+set multiplot layout 2,2 title "Modul Ekstensi Lengkap (1.3, 1.6, 1.8): Torsi, Energi & Disipasi Slip" font ",13"
+
+# Panel 1: Torsi (mN m)
+set title "1. Momen Gaya / Torsi {/Symbol t} = R f (1.3)"
+set xlabel "Waktu t (s)"
+set ylabel "Torsi {/Symbol t} (x 10^{-3} N m)"
+set key top right
+plot "data_skenarioA.csv" every ::1 using 1:9 with lines lw 2 lc rgb "#6a1b9a" title "{/Symbol t} Skenario A", \
+     "data_skenarioB.csv" every ::1 using 1:6 with lines lw 2 lc rgb "#d84315" dt 2 title "{/Symbol t} Skenario B (Slip)"
+
+# Panel 2: Pembagian Energi Kinetik
+set title "2. Pembagian Energi Kinetik {/Symbol b} = 1.0 (1.6)"
+set xlabel "Waktu t (s)"
+set ylabel "Energi (J)"
+set key top left
+plot "data_skenarioA.csv" every ::1 using 1:12 with lines lw 2 lc rgb "#000000" title "K_{tot}", \
+     "data_skenarioA.csv" every ::1 using 1:10 with lines lw 2 lc rgb "#1565c0" dt 2 title "K_{tr} (50%)", \
+     "data_skenarioA.csv" every ::1 using 1:11 with lines lw 2 lc rgb "#d84315" dt 3 title "K_{rot} (50%)"
+
+# Panel 3: Daya Sesaat
+set title "3. Daya Sesaat Translasi & Rotasi (1.6)"
+set xlabel "Waktu t (s)"
+set ylabel "Daya (W)"
+set key top left
+plot "data_skenarioA.csv" every ::1 using 1:13 with lines lw 2 lc rgb "#000000" title "P_{sabuk}", \
+     "data_skenarioA.csv" every ::1 using 1:14 with lines lw 2 lc rgb "#1565c0" dt 2 title "P_{tr}", \
+     "data_skenarioA.csv" every ::1 using 1:15 with lines lw 2 lc rgb "#2e7d32" dt 3 title "P_{rot}"
+
+# Panel 4: Neraca Energi & Disipasi Slip (Skenario B)
+set title "4. Neraca Energi & Disipasi Saat Slip (1.8)"
+set xlabel "Waktu t (s)"
+set ylabel "Energi / Usaha (J)"
+set key center right
+plot "data_skenarioB.csv" every ::1 using 1:7 with lines lw 2 lc rgb "#000000" title "Usaha Sabuk W_{sabuk}", \
+     "data_skenarioB.csv" every ::1 using 1:8 with lines lw 2 lc rgb "#1565c0" dt 2 title "K_{tot}", \
+     "data_skenarioB.csv" every ::1 using 1:9 with lines lw 2 lc rgb "#c62828" dt 4 title "Disipasi Slip E_{disipasi}"
+
+unset multiplot
+
+# -------------------------------------------------------------------------
+# GAMBAR 3: SIMULASI SENSOR JARAK LASER ToF (INSTRUMENTASI)
+# -------------------------------------------------------------------------
+set terminal pngcairo size 1200,480 enhanced font "Arial,10"
+set output "gnuplot_sensor_tof.png"
+set multiplot layout 1,2 title "Simulasi Sensor Jarak Laser ToF di Ujung Sabuk (20 Hz)" font ",13"
+
+set title "1. Jarak Kaleng ke Ujung Sabuk"
+set xlabel "Waktu t (s)"
+set ylabel "Jarak Sensor ke Kaleng (m)"
+set key top right
+plot "data_sensor_tof.csv" every ::1 using 1:2 with lines lw 2 lc rgb "#1565c0" title "Jarak aktual d_{ideal}", \
+     "data_sensor_tof.csv" every ::1 using 1:3 with steps lw 1.8 lc rgb "#d84315" title "Pembacaan ToF (20 Hz)", \
+     0.05 with lines lw 1.5 lc rgb "#c62828" dt 2 title "Batas aman (0.05 m)"
+
+set title "2. Profil Galat Pembacaan Sensor ToF"
+set xlabel "Waktu t (s)"
+set ylabel "Galat (mm)"
+set key top right
+plot "data_sensor_tof.csv" every ::1 using 1:4 with linespoints pt 7 ps 0.6 lw 1.2 lc rgb "#2e7d32" title "Galat ukur (mm)"
+
+unset multiplot
+set output
+print "[OK] Semua grafik Gnuplot selesai dibuat!"

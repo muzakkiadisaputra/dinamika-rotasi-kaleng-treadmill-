@@ -1,0 +1,56 @@
+# =========================================================================
+# SKRIP GNUPLOT - GRAFIK ROTARY ENCODER KECEPATAN SABUK (4 PANEL)
+# Cara pakai di jendela gnuplot>:
+#   1. Pastikan file CSV sudah ada (data_encoder_A.csv dan data_encoder_B.csv)
+#   2. Di jendela gnuplot>, ketik:
+#        cd 'C:\Users\ACER\OneDrive\Dokumen\prototype python'
+#        load 'plot_encoder_gnuplot.txt'
+# Output: gnuplot_encoder_sabuk.png
+# =========================================================================
+
+reset
+set datafile separator ","
+set grid
+set terminal pngcairo size 1300,850 enhanced font "Arial,10"
+set output "gnuplot_encoder_sabuk.png"
+
+set multiplot layout 2,2 title "Simulasi Instrumentasi: Rotary Encoder 600 PPR (2400 CPR) pada Poros Roller" font ",13"
+
+# Panel 1: Kecepatan Sabuk Aktual vs Bacaan Encoder (Skenario A)
+set title "1. Skenario A: Kecepatan Sabuk Terukur (Tanpa Slip)"
+set xlabel "Waktu t (s)"
+set ylabel "Kecepatan Sabuk (m/s)"
+set key top left
+plot "data_encoder_A.csv" every ::1 using 1:2 with lines lw 2 lc rgb "#1565c0" title "v_{sabuk} aktual", \
+     "data_encoder_A.csv" every ::1 using 1:3 with steps lw 1.8 lc rgb "#d84315" title "Bacaan Encoder (20 Hz)"
+
+# Panel 2: Percepatan Terukur Skenario A vs Batas Slip
+set title "2. Skenario A: Deteksi Percepatan (Aman < 6.86 m/s^2)"
+set xlabel "Waktu t (s)"
+set ylabel "Percepatan Sabuk (m/s^2)"
+set yrange [-0.5:8.0]
+set key top right
+plot "data_encoder_A.csv" every ::1 using 1:4 with steps lw 2 lc rgb "#2e7d32" title "a_{sabuk} dari Encoder", \
+     6.86 with lines lw 2 lc rgb "#c62828" dt 2 title "Batas Slip = 6.86 m/s^2"
+
+# Panel 3: Deteksi Ambang Slip Skenario B
+set title "3. Skenario B: Encoder Mendeteksi Ambang Slip Terlampaui"
+set xlabel "Waktu t (s)"
+set ylabel "Percepatan Sabuk (m/s^2)"
+set yrange [-0.5:10.5]
+set key top right
+plot "data_encoder_B.csv" every ::1 using 1:3 with steps lw 2 lc rgb "#ef6c00" title "a_{sabuk} Encoder (Skenario B)", \
+     6.86 with lines lw 2 lc rgb "#c62828" dt 2 title "Ambang Slip = 6.86 m/s^2"
+
+# Panel 4: Galat Bacaan Kecepatan (Kuantisasi + Bias Sabuk)
+set title "4. Galat Bacaan Kecepatan (Kuantisasi dan Bias Sabuk)"
+set xlabel "Waktu t (s)"
+set ylabel "Galat Kecepatan (mm/s)"
+set autoscale y
+set key bottom left
+plot "data_encoder_A.csv" every ::1 using 1:5 with linespoints pt 7 ps 0.55 lw 1.4 lc rgb "#6a1b9a" title "Galat v_{ukur} - v_{aktual} (mm/s)", \
+     0 with lines lw 1 lc rgb "#000000" dt 3 notitle
+
+unset multiplot
+set output
+print "[OK] Grafik Gnuplot Encoder tersimpan di: gnuplot_encoder_sabuk.png"
